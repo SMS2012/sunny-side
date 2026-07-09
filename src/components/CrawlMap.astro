@@ -96,17 +96,44 @@ const mapData = JSON.stringify({ pins, route: freePins.map((p) => [p.lat, p.lng]
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
 
-      var latlngs = [];
+      // The two free picks define the frame (route = free-pick coords, in order).
+      var route = (data.route || []).slice();
+      var cLat = 0, cLng = 0;
+      route.forEach(function (r) { cLat += r[0]; cLng += r[1]; });
+      if (route.length) { cLat /= route.length; cLng /= route.length; }
+      // How far the free picks sit from their centroid — used to keep locked pins nearby.
+      var span = 0;
+      route.forEach(function (r) {
+        var d = Math.sqrt(Math.pow(r[0] - cLat, 2) + Math.pow(r[1] - cLng, 2));
+        if (d > span) span = d;
+      });
+      var maxR = Math.max(span * 0.9, 0.006);
+      var ring = [[0.004, 0.006], [-0.005, 0.004], [0.006, -0.004], [-0.004, -0.006], [0.005, 0.002], [-0.002, 0.006], [0.003, -0.006], [-0.006, -0.001]];
+      var ri = 0;
+
       data.pins.forEach(function (p) {
-        L.marker([p.lat, p.lng], { icon: pinIcon(L, p), title: p.name, keyboard: false })
+        var lat = p.lat, lng = p.lng;
+        // Locked pins that lack a real (nearby) coordinate get pulled into the cluster
+        // so they show as teasers — but they never affect the map bounds.
+        if (p.locked && route.length) {
+          var dist = Math.sqrt(Math.pow(lat - cLat, 2) + Math.pow(lng - cLng, 2));
+          if (dist > maxR) { var o = ring[ri % ring.length]; lat = cLat + o[0]; lng = cLng + o[1]; }
+          ri++;
+        }
+        L.marker([lat, lng], { icon: pinIcon(L, p), title: p.name, keyboard: false })
           .addTo(map)
           .bindPopup("<strong>" + (p.locked ? "🔒 " : p.n + ". ") + p.name + "</strong>");
-        latlngs.push([p.lat, p.lng]);
       });
-      if (data.route && data.route.length >= 2) {
-        L.polyline(data.route, { color: "#C15F3C", weight: 3, opacity: 0.9, dashArray: "6 9" }).addTo(map);
+
+      if (route.length >= 2) {
+        L.polyline(route, { color: "#C15F3C", weight: 3, opacity: 0.9, dashArray: "6 9" }).addTo(map);
+        // Frame ONLY the two free picks, with modest padding and a capped zoom.
+        map.fitBounds(L.latLngBounds(route), { padding: [52, 52], maxZoom: 15 });
+      } else if (route.length === 1) {
+        map.setView(route[0], 14);
+      } else {
+        map.fitBounds(L.latLngBounds(data.pins.map(function (p) { return [p.lat, p.lng]; })), { maxZoom: 14 });
       }
-      map.fitBounds(L.latLngBounds(latlngs).pad(0.35), { maxZoom: 15 });
       setTimeout(function () { map.invalidateSize(); }, 200);
     }
 
