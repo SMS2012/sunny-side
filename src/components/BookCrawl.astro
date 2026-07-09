@@ -116,8 +116,9 @@ const included = [
       })
         .then(function (r) { return r.json(); })
         .then(function (data) {
-          if (!data.slots || !data.slots.length) { showError("No open times in the next two weeks — check back soon."); loadBtn.hidden = false; loadBtn.disabled = false; loadBtn.textContent = "Check available times"; return; }
-          loadBtn.hidden = true;
+          loadBtn.disabled = false;
+          loadBtn.textContent = "Refresh times";
+          if (!data.slots || !data.slots.length) { showError("No open morning times in the next two weeks — check back soon."); return; }
           var byDay = {};
           data.slots.forEach(function (s) { var d = s.start.split("T")[0]; (byDay[d] = byDay[d] || []).push(s); });
           var html = '<p class="crawl-step-label">Choose a start time (' + tz.split("/").pop().replace("_", " ") + ")</p>";

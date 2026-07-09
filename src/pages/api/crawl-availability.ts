@@ -29,10 +29,24 @@ export const POST: APIRoute = async ({ request }) => {
       toLocalDate,
       timeZone,
       bookable: true,
-      cursorPaging: { limit: 100 },
+      cursorPaging: { limit: 300 },
     });
+    // Breakfast crawls: only offer MORNING start times (07:00–11:00) in the city's
+    // own local timezone. localStartDate is already local (we pass timeZone), so we
+    // constrain by its local clock time. (The underlying schedule spans a wide band
+    // across all city timezones; this presents each city only its local mornings.)
+    const MORNING_START = 7 * 60;   // 07:00
+    const MORNING_END = 11 * 60;    // 11:00 inclusive
+    const localMinutes = (iso: string) => {
+      const hm = (iso.split("T")[1] || "").slice(0, 5);
+      return parseInt(hm.slice(0, 2), 10) * 60 + parseInt(hm.slice(3, 5), 10);
+    };
     const slots = (res?.timeSlots || [])
       .filter((t: any) => t.localStartDate && t.scheduleId)
+      .filter((t: any) => {
+        const m = localMinutes(t.localStartDate);
+        return m >= MORNING_START && m <= MORNING_END;
+      })
       .map((t: any) => ({ start: t.localStartDate, end: t.localEndDate, scheduleId: t.scheduleId }));
     return json({ slots, timeZone });
   } catch (e: any) {

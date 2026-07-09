@@ -557,3 +557,6 @@ section { position: relative; }
 
 /* Crawls overview grid */
 .crawl-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; }
+
+/* Deep-link anchors clear the sticky nav */
+section[id] { scroll-margin-top: 84px; }
