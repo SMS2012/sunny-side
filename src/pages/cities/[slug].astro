@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import SuggestSpotForm from "../../components/SuggestSpotForm.astro";
 import { getCityBySlug, getPass, imgSrc } from "../../lib/wix";
 
 export const prerender = false;
@@ -145,6 +146,8 @@ const heroUrl = city?.heroImage ? imgSrc(city.heroImage, 1600, 900) : "";
         </div>
       </div>
     </section>
+
+    <SuggestSpotForm defaultCity={city.name} />
   </Layout>
 ) : (
   <Layout title="City not found — Sunny Side" description="We couldn't find that city guide.">
