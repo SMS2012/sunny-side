@@ -60,11 +60,15 @@ export async function getCrawlServices(): Promise<CrawlService[]> {
       .limit(100)
       .find();
     const order = Object.keys(CRAWLS);
-    return (rows as any[])
+    const mapped = (rows as any[])
       .filter((s) => !s.hidden)
       .map(mapService)
       .filter((s) => s.citySlug)
       .sort((a, b) => order.indexOf(a.citySlug) - order.indexOf(b.citySlug));
+    // Safeguard: exactly one crawl per city, even if a re-provision ever leaves a
+    // duplicate service (prefer a live/bookable one — here, the first after sort).
+    const seen = new Set<string>();
+    return mapped.filter((s) => (seen.has(s.citySlug) ? false : (seen.add(s.citySlug), true)));
   } catch (e) {
     console.error("getCrawlServices failed", e);
     return [];
