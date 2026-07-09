@@ -54,10 +54,10 @@ const heroUrl = city?.heroImage ? imgSrc(city.heroImage, 1600, 900) : "";
         </div>
 
         <div class="grid grid-2">
-          {city.freeSpots.map((spot) => {
+          {city.freeSpots.map((spot, i) => {
             const url = imgSrc(spot.image, 900, 600);
             return (
-              <article class="spot-card reveal">
+              <article id={`spot-${i}`} class="spot-card reveal">
                 <div class="spot-card-media">
                   {url
                     ? <img src={url} alt={`${spot.name} — ${spot.order || "breakfast"}`} loading="lazy" width="900" height="600" />
