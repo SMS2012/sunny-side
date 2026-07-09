@@ -2,16 +2,20 @@
 import Layout from "../../layouts/Layout.astro";
 import SuggestSpotForm from "../../components/SuggestSpotForm.astro";
 import CrawlMap from "../../components/CrawlMap.astro";
-import { getCityBySlug, getPass, imgSrc } from "../../lib/wix";
+import BookCrawl from "../../components/BookCrawl.astro";
+import { getCityBySlug, getPass, getCrawlForCity, CRAWLS, imgSrc } from "../../lib/wix";
 
 export const prerender = false;
 
 const { slug } = Astro.params;
-const [city, pass] = await Promise.all([
+const [city, pass, crawl] = await Promise.all([
   slug ? getCityBySlug(slug) : Promise.resolve(null),
   getPass(),
+  slug ? getCrawlForCity(slug) : Promise.resolve(null),
 ]);
 const price = pass?.formatted ?? "€9";
+const crawlTz = slug && CRAWLS[slug] ? CRAWLS[slug].timezone : "UTC";
+const meetingPoint = city?.freeSpots?.[0]?.name ?? "the meeting point";
 const heroUrl = city?.heroImage ? imgSrc(city.heroImage, 1600, 900) : "";
 ---
 
@@ -150,6 +154,8 @@ const heroUrl = city?.heroImage ? imgSrc(city.heroImage, 1600, 900) : "";
         </div>
       </div>
     </section>
+
+    <BookCrawl service={crawl} cityName={city.name} meetingPoint={meetingPoint} timezone={crawlTz} />
 
     <SuggestSpotForm defaultCity={city.name} />
   </Layout>

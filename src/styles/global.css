@@ -253,6 +253,9 @@ section { position: relative; }
   .locked-inner { padding: 22px; }
   .band { text-align: left; }
 }
+@media (max-width: 780px) {
+  .nav-links .navlink-crawls { display: none; }
+}
 @media (max-width: 560px) {
   .nav-links .navlink-about, .nav-links .navlink-passport { display: none; }
 }
@@ -519,3 +522,38 @@ section { position: relative; }
 .crawl-popup .cp-btn { display: inline-block; background: var(--terracotta); color: #fff; padding: 10px 15px; border-radius: 999px; font-size: 13.5px; font-weight: 600; margin-top: 4px; }
 .crawl-popup .cp-btn:hover { background: var(--terracotta-deep); }
 .spot-card { scroll-margin-top: 88px; }
+
+/* ============ Book the Crawl (Bookings) ============ */
+.crawl-book { padding: 32px; gap: 32px; align-items: start; }
+.crawl-facts { list-style: none; display: grid; gap: 10px; margin: 4px 0 0; }
+.crawl-facts li { display: flex; gap: 10px; align-items: baseline; font-size: 15.5px; }
+.crawl-facts li span { color: var(--terracotta); flex: 0 0 auto; }
+.crawl-book-widget { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; }
+.crawl-widget-inner { display: flex; flex-direction: column; gap: 14px; }
+.crawl-step-label { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.crawl-slots { display: flex; flex-direction: column; gap: 14px; }
+.crawl-day-h { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; }
+.crawl-times { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.crawl-slot-btn {
+  min-height: 40px; padding: 9px 14px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--white); color: var(--espresso);
+  font-size: 14px; font-weight: 600; transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.crawl-slot-btn:hover { border-color: var(--terracotta); transform: translateY(-1px); }
+.crawl-slot-btn.sel { background: var(--terracotta); border-color: var(--terracotta); color: #fff; }
+.crawl-form { display: flex; flex-direction: column; gap: 14px; }
+.crawl-form input {
+  font-family: var(--sans); font-size: 15.5px; color: var(--espresso); background: var(--white);
+  border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; width: 100%;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.crawl-form input:focus { outline: none; border-color: var(--terracotta); box-shadow: 0 0 0 4px rgba(193, 95, 60, 0.12); }
+.crawl-form input:user-invalid { border-color: #c0533a; }
+.crawl-back { background: none; border: none; color: var(--muted); font-size: 13.5px; font-weight: 600; padding: 6px; align-self: center; }
+.crawl-back:hover { color: var(--terracotta); }
+.crawl-error { color: #a03b22; background: rgba(193, 95, 60, 0.09); border: 1px solid rgba(193, 95, 60, 0.25); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; margin: 0; }
+.crawl-confirm { text-align: center; padding: 8px 0; }
+@media (max-width: 640px) { .crawl-book { padding: 22px; gap: 24px; } .crawl-book-widget { padding: 20px; } }
+
+/* Crawls overview grid */
+.crawl-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; }

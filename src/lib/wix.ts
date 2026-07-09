@@ -1,6 +1,83 @@
 import { items } from "@wix/data";
 import { productsV3, readOnlyVariantsV3 } from "@wix/stores";
+import { services } from "@wix/bookings";
 import { media } from "@wix/sdk";
+
+export const BOOKINGS_APP_ID = "13d21c63-b5ec-5912-8397-c3a5ddb27a97";
+export const STAFF_RESOURCE_TYPE_ID = "1cd44cf8-756f-41c3-bd90-3e2ffcaf1155";
+
+/** Each city's guided crawl: the exact seeded Service title + the city timezone (for availability). */
+export const CRAWLS: Record<string, { title: string; timezone: string }> = {
+  "tel-aviv":  { title: "White City Morning Crawl",     timezone: "Asia/Jerusalem" },
+  "kyiv":      { title: "Podil Sunrise Crawl",          timezone: "Europe/Kyiv" },
+  "krakow":    { title: "Old Town & Kazimierz Crawl",   timezone: "Europe/Warsaw" },
+  "dublin":    { title: "Capel Street Crawl",           timezone: "Europe/Dublin" },
+  "miami":     { title: "Wynwood & Edgewater Crawl",    timezone: "America/New_York" },
+  "vilnius":   { title: "Old Town Cathedral Crawl",     timezone: "Europe/Vilnius" },
+  "sao-paulo": { title: "Vila Madalena & Jardins Crawl", timezone: "America/Sao_Paulo" },
+};
+
+export type CrawlService = {
+  _id: string;
+  name: string;
+  slug: string;
+  durationMin: number;
+  price: string;      // e.g. "29.00" ("" when free)
+  currency: string;
+  formatted: string;  // e.g. "€29"
+  description: string;
+  tagLine: string;
+  citySlug: string;
+};
+
+function crawlCitySlug(name: string): string {
+  for (const [slug, c] of Object.entries(CRAWLS)) if (c.title === name) return slug;
+  return "";
+}
+function mapService(s: any): CrawlService {
+  const price: string = s?.payment?.fixed?.price?.value ?? "";
+  const currency: string = s?.payment?.fixed?.price?.currency ?? "EUR";
+  return {
+    _id: s._id,
+    name: s.name ?? "",
+    slug: s?.mainSlug?.name ?? "",
+    durationMin: s?.schedule?.availabilityConstraints?.sessionDurations?.[0] ?? 180,
+    price,
+    currency,
+    formatted: price ? formatPrice(price, currency) : "Free",
+    description: s.description ?? "",
+    tagLine: s.tagLine ?? "",
+    citySlug: crawlCitySlug(s.name ?? ""),
+  };
+}
+
+/** All guided-crawl services, discovered live. Ordered to match the 7 cities. */
+export async function getCrawlServices(): Promise<CrawlService[]> {
+  try {
+    const { items: rows } = await services
+      .queryServices({ conditionalFields: ["STAFF_MEMBER_DETAILS"] } as any)
+      .eq("appId", BOOKINGS_APP_ID)
+      .limit(100)
+      .find();
+    const order = Object.keys(CRAWLS);
+    return (rows as any[])
+      .filter((s) => !s.hidden)
+      .map(mapService)
+      .filter((s) => s.citySlug)
+      .sort((a, b) => order.indexOf(a.citySlug) - order.indexOf(b.citySlug));
+  } catch (e) {
+    console.error("getCrawlServices failed", e);
+    return [];
+  }
+}
+
+/** The crawl service for one city (matched by its seeded title). Null if not found. */
+export async function getCrawlForCity(citySlug: string): Promise<CrawlService | null> {
+  const title = CRAWLS[citySlug]?.title;
+  if (!title) return null;
+  const all = await getCrawlServices();
+  return all.find((s) => s.name === title) || null;
+}
 
 export const STORES_APP_ID = "215238eb-22a5-4c36-9e7b-e7c08025e04e";
 export const CITIES_COLLECTION = "Cities";
