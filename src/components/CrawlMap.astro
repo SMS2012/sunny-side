@@ -1,0 +1,126 @@
+---
+import type { Spot } from "../lib/wix";
+export interface Props {
+  cityName: string;
+  freeSpots: Spot[];
+  premiumSpots?: Spot[];
+}
+const { cityName, freeSpots, premiumSpots = [] } = Astro.props;
+
+const num = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : null);
+const freePins = freeSpots
+  .map((s, i) => ({ n: i + 1, name: s.name, lat: num(s.lat), lng: num(s.lng), locked: false }))
+  .filter((p) => p.lat !== null && p.lng !== null);
+const premPins = premiumSpots
+  .map((s) => ({ n: 0, name: s.name, lat: num(s.lat), lng: num(s.lng), locked: true }))
+  .filter((p) => p.lat !== null && p.lng !== null);
+
+const pins = [...freePins, ...premPins];
+const hasMap = freePins.length >= 1;
+const hasPremium = premPins.length > 0;
+const mapData = JSON.stringify({ pins, route: freePins.map((p) => [p.lat, p.lng]) });
+---
+
+{hasMap && (
+  <section class="section" id="morning-crawl" style="padding-top:0;">
+    <div class="wrap">
+      <div class="section-head" style="max-width:none;">
+        <p class="eyebrow">On the map</p>
+        <h2 style="font-size:clamp(1.7rem,4vw,2.4rem);margin-top:6px;">The morning crawl</h2>
+        <p class="muted" style="max-width:56ch;margin-top:8px;">
+          From first coffee to last bite — here's how {cityName}'s two free picks line up{hasPremium ? ", with a few more spots we've kept for Pass holders" : ""}.
+        </p>
+      </div>
+
+      <div class="crawl-map" data-map={mapData} role="img" aria-label={`Map of the morning breakfast crawl in ${cityName}`}>
+        <div class="crawl-map-fallback">
+          {freePins.map((p) => (
+            <span class="crawl-stop"><span class="crawl-num">{p.n}</span>{p.name}</span>
+          ))}
+        </div>
+      </div>
+
+      <div class="crawl-legend">
+        <span><i class="pin-dot pin-free">1</i>Free pick</span>
+        {hasPremium && <span><i class="pin-dot pin-locked"></i>Locked spot</span>}
+        <span class="muted" style="margin-left:auto;">Map data © OpenStreetMap contributors</span>
+      </div>
+    </div>
+  </section>
+)}
+
+<script is:inline>
+  (function () {
+    var maps = document.querySelectorAll(".crawl-map[data-map]");
+    if (!maps.length) return;
+
+    var leafletPromise = null;
+    function ensureLeaflet() {
+      if (window.L) return Promise.resolve();
+      if (leafletPromise) return leafletPromise;
+      leafletPromise = new Promise(function (resolve, reject) {
+        var css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+        document.head.appendChild(css);
+        var js = document.createElement("script");
+        js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        js.async = true;
+        js.onload = resolve;
+        js.onerror = reject;
+        document.head.appendChild(js);
+      });
+      return leafletPromise;
+    }
+
+    function pinIcon(L, p) {
+      var size = p.locked ? 20 : 28;
+      var cls = "map-pin" + (p.locked ? " locked" : "");
+      return L.divIcon({
+        className: "",
+        html: '<div class="' + cls + '">' + (p.locked ? "" : "<span>" + p.n + "</span>") + "</div>",
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+      });
+    }
+
+    function initMap(el) {
+      var data;
+      try { data = JSON.parse(el.getAttribute("data-map")); } catch (e) { return; }
+      if (!data || !data.pins || !data.pins.length) return;
+      el.innerHTML = "";
+      var L = window.L;
+      var map = L.map(el, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).addTo(map);
+
+      var latlngs = [];
+      data.pins.forEach(function (p) {
+        L.marker([p.lat, p.lng], { icon: pinIcon(L, p), title: p.name, keyboard: false })
+          .addTo(map)
+          .bindPopup("<strong>" + (p.locked ? "🔒 " : p.n + ". ") + p.name + "</strong>");
+        latlngs.push([p.lat, p.lng]);
+      });
+      if (data.route && data.route.length >= 2) {
+        L.polyline(data.route, { color: "#C15F3C", weight: 3, opacity: 0.9, dashArray: "6 9" }).addTo(map);
+      }
+      map.fitBounds(L.latLngBounds(latlngs).pad(0.35), { maxZoom: 15 });
+      setTimeout(function () { map.invalidateSize(); }, 200);
+    }
+
+    var io = new IntersectionObserver(
+      function (entries, obs) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          obs.unobserve(e.target);
+          var el = e.target;
+          ensureLeaflet().then(function () { initMap(el); }).catch(function () { /* leave fallback */ });
+        });
+      },
+      { rootMargin: "300px 0px" }
+    );
+    maps.forEach(function (m) { io.observe(m); });
+  })();
+</script>

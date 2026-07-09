@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import SuggestSpotForm from "../../components/SuggestSpotForm.astro";
+import CrawlMap from "../../components/CrawlMap.astro";
 import { getCityBySlug, getPass, imgSrc } from "../../lib/wix";
 
 export const prerender = false;
@@ -85,6 +86,9 @@ const heroUrl = city?.heroImage ? imgSrc(city.heroImage, 1600, 900) : "";
         </div>
       </div>
     </section>
+
+    <!-- MORNING CRAWL MAP -->
+    <CrawlMap cityName={city.name} freeSpots={city.freeSpots} premiumSpots={city.premiumSpots} />
 
     <!-- LOCKED FULL GUIDE -->
     <section class="section" style="padding-top:0;">

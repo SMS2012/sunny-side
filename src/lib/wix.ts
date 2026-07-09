@@ -14,6 +14,8 @@ export type Spot = {
   vibe?: string;      // vibe tag
   bestTime?: string;  // best-time tag
   image?: string;
+  lat?: number;       // persisted geocode (morning-crawl map)
+  lng?: number;
 };
 export type City = {
   _id: string;
