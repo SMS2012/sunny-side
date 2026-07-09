@@ -4,7 +4,7 @@ import { getPass, imgSrc } from "../lib/wix";
 import siteImages from "../data/site-images.json";
 
 const pass = await getPass();
-const price = pass?.formatted ?? "$9";
+const price = pass?.formatted ?? "€9";
 const passImg = siteImages.pass ? imgSrc(siteImages.pass, 1000, 750) : "";
 
 const value = [

@@ -3,9 +3,8 @@ import Layout from "../layouts/Layout.astro";
 import { getCities, getPass, imgSrc } from "../lib/wix";
 import siteImages from "../data/site-images.json";
 
-const cities = await getCities();
-const pass = await getPass();
-const price = pass?.formatted ?? "$9";
+const [cities, pass] = await Promise.all([getCities(), getPass()]);
+const price = pass?.formatted ?? "€9";
 const heroUrl = siteImages.home ? imgSrc(siteImages.home, 1600, 900) : "";
 ---
 
@@ -33,9 +32,16 @@ const heroUrl = siteImages.home ? imgSrc(siteImages.home, 1600, 900) : "";
   <!-- CONCEPT -->
   <section class="section-sm">
     <div class="wrap-narrow center reveal">
-      <p style="font-family:var(--serif);font-size:clamp(1.4rem,3.5vw,2rem);line-height:1.35;">
-        Seven cities. Countless mornings. Every guide starts with <strong style="color:var(--terracotta);">two free picks</strong> — unlock the full crawl with a single <a href="/pass" style="color:var(--terracotta);text-decoration:underline;text-underline-offset:3px;">All-Access Pass</a>.
+      <p class="pullquote">
+        Seven cities. Countless mornings. Every guide starts with <span style="color:var(--terracotta);">two free picks</span> — unlock the full crawl with a single <a href="/pass" style="color:var(--terracotta);text-decoration:underline;text-underline-offset:3px;">All-Access Pass</a>.
       </p>
+    </div>
+    <div class="wrap" style="margin-top:44px;">
+      <div class="stats reveal">
+        <div class="stat"><span class="num">7</span><span class="label">Cities</span></div>
+        <div class="stat"><span class="num">14</span><span class="label">Free picks</span></div>
+        <div class="stat"><span class="num">1</span><span class="label">Pass, forever</span></div>
+      </div>
     </div>
   </section>
 

@@ -55,6 +55,20 @@ h1, h2, h3, h4 {
   text-transform: uppercase;
   color: var(--terracotta);
 }
+/* Recurring sun / egg-yolk motif before eyebrow labels */
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--yolk);
+  box-shadow: 0 0 0 2px rgba(193, 95, 60, 0.35);
+  margin-right: 9px;
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+.eyebrow.no-dot::before { display: none; }
 .muted { color: var(--muted); }
 
 /* Buttons */
@@ -197,15 +211,18 @@ section { position: relative; }
 .footer { background: var(--surface); border-top: 1px solid var(--line); padding: 56px 0 40px; margin-top: 40px; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
 .footer h4 { font-family: var(--sans); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; font-weight: 700; }
-.footer a { color: var(--espresso); font-size: 15px; line-height: 2; }
-.footer a:hover { color: var(--terracotta); }
+.footer-links a { color: var(--espresso); font-size: 15px; line-height: 1.35; display: block; padding: 7px 0; }
+.footer-links a:hover { color: var(--terracotta); }
 .footer-bottom { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
 
-/* Reveal on scroll */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
-.reveal.in { opacity: 1; transform: none; }
+/* Reveal on scroll — content is FULLY VISIBLE by default (no-JS / slow-JS safe).
+   The animation only applies once the `js` class is on <html>, and a fallback
+   reveals everything shortly after load so nothing can stay hidden. */
+.reveal { opacity: 1; transform: none; }
+.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.js .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
+  .js .reveal { opacity: 1; transform: none; transition: none; }
   * { scroll-behavior: auto !important; }
 }
 
@@ -236,6 +253,142 @@ section { position: relative; }
   .locked-inner { padding: 22px; }
   .band { text-align: left; }
 }
-@media (max-width: 420px) {
-  .nav-links .navlink-about { display: none; }
+@media (max-width: 560px) {
+  .nav-links .navlink-about, .nav-links .navlink-passport { display: none; }
 }
+
+/* ============ Editorial elevation ============ */
+
+/* Big-number stat row */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 30px 0;
+}
+.stat { text-align: center; }
+.stat .num {
+  font-family: var(--serif);
+  font-size: clamp(2.6rem, 7vw, 4rem);
+  line-height: 1;
+  color: var(--terracotta);
+}
+.stat .label {
+  display: block;
+  margin-top: 8px;
+  font-size: 12.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.stat .num .dot { color: var(--yolk); }
+
+/* Sun divider */
+.sun-divider {
+  display: flex; align-items: center; gap: 14px;
+  color: var(--line);
+}
+.sun-divider::before, .sun-divider::after { content: ""; height: 1px; background: var(--line); flex: 1; }
+.sun-divider .sun-mark { width: 20px; height: 20px; flex: 0 0 auto; }
+
+/* Pull quote */
+.pullquote {
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 4.2vw, 2.6rem);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+
+/* ============ Rich free-pick spot cards ============ */
+.spot-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex; flex-direction: column;
+}
+.spot-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+.spot-card-media { aspect-ratio: 3 / 2; overflow: hidden; background: var(--surface); position: relative; }
+.spot-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; }
+.spot-card:hover .spot-card-media img { transform: scale(1.05); }
+.spot-card-body { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.order-line {
+  display: inline-flex; align-items: baseline; gap: 8px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px 14px; align-self: flex-start;
+}
+.order-line .order-label {
+  font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--terracotta); font-weight: 700;
+}
+.order-line .order-what { font-weight: 600; font-size: 14.5px; }
+.spot-blurb { color: var(--espresso); font-size: 15px; line-height: 1.6; }
+.spot-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px;
+  background: rgba(244, 185, 66, 0.16); color: var(--espresso); border: 1px solid rgba(193,95,60,0.18);
+}
+.tag.tag-time { background: rgba(193, 95, 60, 0.1); color: var(--terracotta); }
+
+/* ============ Breakfast Passport ============ */
+.passport {
+  background: var(--espresso);
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  color: var(--cream);
+  position: relative; overflow: hidden;
+}
+.passport::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 90% 8%, rgba(244,185,66,0.28), transparent 40%),
+    repeating-linear-gradient(45deg, rgba(251,246,239,0.03) 0 12px, transparent 12px 24px);
+  pointer-events: none;
+}
+.passport-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; position: relative; z-index: 1; margin-bottom: 26px; }
+.stamp-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  position: relative; z-index: 1;
+}
+.stamp {
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; text-align: center; padding: 12px;
+  border: 2px dashed rgba(251, 246, 239, 0.28);
+  color: rgba(251, 246, 239, 0.5);
+  position: relative;
+  transition: transform 0.5s ease, opacity 0.5s ease, background 0.5s ease, border-color 0.5s ease, color 0.5s ease;
+}
+.stamp .stamp-sun { width: 30px; height: 30px; opacity: 0.5; transition: opacity 0.5s ease, transform 0.6s ease; }
+.stamp .stamp-city { font-family: var(--serif); font-size: 14.5px; font-weight: 600; }
+.stamp .stamp-country { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; }
+.stamp .stamp-lock { position: absolute; top: 8px; right: 10px; font-size: 12px; opacity: 0.6; }
+/* Unlocked state */
+.passport[data-unlocked="true"] .stamp {
+  border-style: solid;
+  border-color: var(--yolk);
+  background: radial-gradient(circle at 50% 35%, rgba(244,185,66,0.22), rgba(251,246,239,0.06));
+  color: var(--cream);
+  transform: rotate(var(--rot, -2deg));
+  animation: stampIn 0.5s ease both;
+  animation-delay: var(--d, 0ms);
+}
+.passport[data-unlocked="true"] .stamp .stamp-sun { opacity: 1; }
+.passport[data-unlocked="true"] .stamp .stamp-lock { display: none; }
+@keyframes stampIn {
+  0% { opacity: 0; transform: scale(0.6) rotate(0deg); }
+  60% { opacity: 1; transform: scale(1.12) rotate(var(--rot, -2deg)); }
+  100% { transform: scale(1) rotate(var(--rot, -2deg)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .passport[data-unlocked="true"] .stamp { animation: none; }
+}
+@media (max-width: 720px) { .stamp-grid { grid-template-columns: repeat(3, 1fr); } .passport { padding: 26px 20px; } }
+@media (max-width: 420px) { .stamp-grid { grid-template-columns: repeat(2, 1fr); } }

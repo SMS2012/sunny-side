@@ -5,9 +5,11 @@ import { getCityBySlug, getPass, imgSrc } from "../../lib/wix";
 export const prerender = false;
 
 const { slug } = Astro.params;
-const city = slug ? await getCityBySlug(slug) : null;
-const pass = await getPass();
-const price = pass?.formatted ?? "$9";
+const [city, pass] = await Promise.all([
+  slug ? getCityBySlug(slug) : Promise.resolve(null),
+  getPass(),
+]);
+const price = pass?.formatted ?? "€9";
 const heroUrl = city?.heroImage ? imgSrc(city.heroImage, 1600, 900) : "";
 ---
 
@@ -50,15 +52,35 @@ const heroUrl = city?.heroImage ? imgSrc(city.heroImage, 1600, 900) : "";
         </div>
 
         <div class="grid grid-2">
-          {city.freeSpots.map((spot) => (
-            <article class="card reveal" style="padding:0;">
-              <div style="padding:26px 26px 28px;">
-                <span class="chip">{spot.neighborhood}</span>
-                <h3 style="font-family:var(--serif);font-size:1.55rem;margin:14px 0 8px;">{spot.name}</h3>
-                <p style="font-size:1.02rem;line-height:1.55;">{spot.hook}</p>
-              </div>
-            </article>
-          ))}
+          {city.freeSpots.map((spot) => {
+            const url = imgSrc(spot.image, 900, 600);
+            return (
+              <article class="spot-card reveal">
+                <div class="spot-card-media">
+                  {url
+                    ? <img src={url} alt={`${spot.name} — ${spot.order || "breakfast"}`} loading="lazy" width="900" height="600" />
+                    : <div class="tile"><span class="tile-label">{spot.name}</span></div>}
+                </div>
+                <div class="spot-card-body">
+                  <div>
+                    <p class="eyebrow no-dot" style="font-size:11px;">{spot.neighborhood}</p>
+                    <h3 style="font-family:var(--serif);font-size:1.5rem;margin-top:6px;">{spot.name}</h3>
+                  </div>
+                  {spot.order && (
+                    <span class="order-line">
+                      <span class="order-label">Order the</span>
+                      <span class="order-what">{spot.order}</span>
+                    </span>
+                  )}
+                  <p class="spot-blurb">{spot.blurb || spot.hook}</p>
+                  <div class="spot-tags">
+                    {spot.vibe && <span class="tag">☀ {spot.vibe}</span>}
+                    {spot.bestTime && <span class="tag tag-time">◷ {spot.bestTime}</span>}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

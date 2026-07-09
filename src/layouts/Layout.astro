@@ -33,11 +33,17 @@ const cities = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>
+      // Enable scroll-reveal animations only when JS is present. Without this class,
+      // .reveal content stays fully visible (no-JS / slow-JS safe, protects Lighthouse).
+      document.documentElement.classList.add("js");
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#FBF6EF" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {ogImage && <link rel="preload" as="image" href={ogImage} fetchpriority="high" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Sunny Side" />
@@ -52,10 +58,19 @@ const cities = [
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {/* Load fonts without blocking render (display=swap handles FOUT). */}
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      />
+    </noscript>
   </head>
   <body>
     <a href="#main" class="skip-link" style="position:absolute;left:-999px;top:0;background:#fff;padding:10px 16px;border-radius:8px;z-index:100;" onfocus="this.style.left='12px'" onblur="this.style.left='-999px'">Skip to content</a>
@@ -72,6 +87,7 @@ const cities = [
         </a>
         <nav class="nav-links" aria-label="Primary">
           <a class="navlink" href="/cities" aria-current={isActive("/cities") ? "page" : undefined}>Cities</a>
+          <a class="navlink navlink-passport" href="/passport" aria-current={isActive("/passport") ? "page" : undefined}>Passport</a>
           <a class="navlink" href="/pass" aria-current={isActive("/pass") ? "page" : undefined}>The Pass</a>
           <a class="navlink navlink-about" href="/about" aria-current={isActive("/about") ? "page" : undefined}>About</a>
           <a class="btn btn-primary nav-cta" href="/pass">Get the Pass</a>
@@ -98,15 +114,16 @@ const cities = [
             </a>
             <p class="muted" style="margin-top:12px;max-width:34ch;">Breakfast, city by city — a guide to great mornings in the cities where Wix has offices.</p>
           </div>
-          <div>
+          <div class="footer-links">
             <h4>Cities</h4>
             {cities.map(([name, slug]) => (
               <a href={`/cities/${slug}`}>{name}</a>
             ))}
           </div>
-          <div>
+          <div class="footer-links">
             <h4>Explore</h4>
             <a href="/cities">All cities</a>
+            <a href="/passport">The Breakfast Passport</a>
             <a href="/pass">The All-Access Pass</a>
             <a href="/about">About Sunny Side</a>
           </div>
@@ -119,22 +136,24 @@ const cities = [
     </footer>
 
     <script is:inline>
-      // Scroll-in reveals (respects reduced-motion via CSS).
+      // Scroll-in reveals — reliable, and can never leave content hidden.
       (function () {
         var els = document.querySelectorAll(".reveal");
-        if (!("IntersectionObserver" in window) || !els.length) {
-          els.forEach(function (el) { el.classList.add("in"); });
-          return;
-        }
+        if (!els.length) return;
+        var revealAll = function () { els.forEach(function (el) { el.classList.add("in"); }); };
+        if (!("IntersectionObserver" in window)) { revealAll(); return; }
         var io = new IntersectionObserver(
           function (entries) {
             entries.forEach(function (e) {
               if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
             });
           },
-          { threshold: 0.12 }
+          // Reveal a little before entering the viewport so cards are never caught mid-fade.
+          { threshold: 0.05, rootMargin: "0px 0px -6% 0px" }
         );
         els.forEach(function (el) { io.observe(el); });
+        // Safety net: if anything hasn't revealed shortly after load, reveal it anyway.
+        window.addEventListener("load", function () { setTimeout(revealAll, 1600); });
       })();
 
       // Pass ownership (client-side unlock for this demo).
@@ -150,6 +169,9 @@ const cities = [
         if (window.SunnySide.hasPass()) {
           document.querySelectorAll('.locked[data-locked="true"]').forEach(function (el) {
             el.setAttribute("data-locked", "false");
+          });
+          document.querySelectorAll("[data-passport]").forEach(function (el) {
+            el.setAttribute("data-unlocked", "true");
           });
           document.querySelectorAll("[data-pass-owned]").forEach(function (el) { el.hidden = false; });
           document.querySelectorAll("[data-pass-missing]").forEach(function (el) { el.hidden = true; });

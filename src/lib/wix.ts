@@ -5,7 +5,16 @@ import { media } from "@wix/sdk";
 export const STORES_APP_ID = "215238eb-22a5-4c36-9e7b-e7c08025e04e";
 export const CITIES_COLLECTION = "Cities";
 
-export type Spot = { name: string; neighborhood: string; hook: string; image?: string };
+export type Spot = {
+  name: string;
+  neighborhood: string;
+  hook?: string;      // legacy short line (premium spots)
+  order?: string;     // "what to order"
+  blurb?: string;     // editorial 2–3 sentences
+  vibe?: string;      // vibe tag
+  bestTime?: string;  // best-time tag
+  image?: string;
+};
 export type City = {
   _id: string;
   name: string;
@@ -97,30 +106,44 @@ export type PassProduct = {
   name: string;
   slug: string;
   amount: string;      // e.g. "9.00"
-  formatted: string;   // e.g. "$9"
+  currency: string;    // e.g. "EUR"
+  formatted: string;   // e.g. "€9" — matches the checkout currency exactly
   plainDescription: string;
 };
+
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  USD: "$", EUR: "€", GBP: "£", ILS: "₪", PLN: "zł", UAH: "₴", BRL: "R$", CAD: "$", AUD: "$",
+};
+
+/** Format an amount in the store's real currency (so marketing == checkout). */
+export function formatPrice(amount: string, currency: string): string {
+  const num = Number(amount);
+  const sym = CURRENCY_SYMBOLS[currency] || "";
+  const body = Number.isFinite(num) ? (num % 1 === 0 ? String(num) : num.toFixed(2)) : amount;
+  if (sym === "zł") return `${body} zł`;
+  return sym ? `${sym}${body}` : `${body} ${currency}`;
+}
 
 /** The single All-Access Pass digital product, discovered live. Null on error. */
 export async function getPass(): Promise<PassProduct | null> {
   try {
     const { items: products } = await productsV3.queryProducts().limit(5).find();
     if (!products.length) return null;
-    const p =
+    let p: any =
       products.find((x: any) => (x.slug || "").includes("all-access")) ||
       products.find((x: any) => /pass/i.test(x.name || "")) ||
       products[0];
     const amount: string = p?.actualPriceRange?.minValue?.amount ?? "9.00";
-    const num = Number(amount);
-    const formatted = Number.isFinite(num)
-      ? (num % 1 === 0 ? `$${num}` : `$${num.toFixed(2)}`)
-      : "$9";
+    // Currency only comes back with the CURRENCY fieldset (omitted here to keep the
+    // request fast); the store is configured in EUR, so default to it.
+    const currency: string = p?.currency || "EUR";
     return {
       _id: p._id,
       name: p.name ?? "All-Access Pass",
       slug: p.slug ?? "all-access-pass",
       amount,
-      formatted,
+      currency,
+      formatted: formatPrice(amount, currency),
       plainDescription: p.plainDescription ?? "",
     };
   } catch (e) {
