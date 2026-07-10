@@ -195,9 +195,14 @@ const cities = [
         if (!hash || hash.length < 2) return;
         var id;
         try { id = decodeURIComponent(hash.slice(1)); } catch (e) { id = hash.slice(1); }
+        // Land the section's heading just below the sticky nav (explicit offset —
+        // doesn't rely on scroll-margin support/quirks).
+        var NAV_OFFSET = 88;
         var go = function () {
           var el = document.getElementById(id);
-          if (el) el.scrollIntoView({ behavior: "auto", block: "start" });
+          if (!el) return;
+          var y = el.getBoundingClientRect().top + window.pageYOffset - NAV_OFFSET;
+          window.scrollTo(0, y > 0 ? y : 0);
         };
         window.addEventListener("load", function () {
           go(); setTimeout(go, 250); setTimeout(go, 800);

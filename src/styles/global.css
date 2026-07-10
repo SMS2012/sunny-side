@@ -35,6 +35,9 @@ body {
 img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }
 button { font-family: inherit; cursor: pointer; }
+/* Ensure the [hidden] attribute always wins over component display rules
+   (e.g. .suggest-form/.crawl-form use display:flex) so JS toggles hide reliably. */
+[hidden] { display: none !important; }
 
 h1, h2, h3, h4 {
   font-family: var(--serif);
@@ -559,4 +562,4 @@ section { position: relative; }
 .crawl-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; }
 
 /* Deep-link anchors clear the sticky nav */
-section[id] { scroll-margin-top: 84px; }
+section[id] { scroll-margin-top: 88px; }
